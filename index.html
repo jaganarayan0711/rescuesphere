@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Disaster Relief Request</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #C0392B;
+    --red-dark: #96281B;
+    --red-light: #E74C3C;
+    --orange: #E67E22;
+    --yellow: #F39C12;
+    --bg: #0D0D0D;
+    --bg2: #161616;
+    --bg3: #1E1E1E;
+    --border: rgba(255,255,255,0.08);
+    --border-hover: rgba(255,255,255,0.18);
+    --text: #F0EDE8;
+    --muted: #7A7770;
+    --font-head: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Background texture ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 10% 0%, rgba(192,57,43,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 90% 100%, rgba(230,126,34,0.08) 0%, transparent 55%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .grid-bg {
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── Layout ── */
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+  }
+
+  /* ── Header ── */
+  .header {
+    margin-bottom: 48px;
+    animation: slideDown 0.6s ease both;
+  }
+
+  .header-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(192,57,43,0.15);
+    border: 1px solid rgba(192,57,43,0.35);
+    border-radius: 100px;
+    padding: 5px 14px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #E07060;
+    margin-bottom: 20px;
+  }
+
+  .pulse-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--red-light);
+    border-radius: 50%;
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+
+  .header h1 {
+    font-family: var(--font-head);
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 12px;
+  }
+
+  .header h1 em {
+    font-style: normal;
+    color: var(--red-light);
+  }
+
+  .header p {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.7;
+    max-width: 480px;
+    font-weight: 300;
+  }
+
+  /* ── Card ── */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 40px;
+    animation: fadeUp 0.6s 0.15s ease both;
+  }
+
+  /* ── Form elements ── */
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .field.full { grid-column: 1 / -1; }
+
+  label {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  label span.req { color: var(--red-light); margin-left: 3px; }
+
+  input, select, textarea {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 15px;
+    padding: 12px 16px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  input::placeholder, textarea::placeholder { color: var(--muted); }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: rgba(192,57,43,0.5);
+    box-shadow: 0 0 0 3px rgba(192,57,43,0.12);
+  }
+
+  textarea { resize: vertical; min-height: 90px; }
+
+  /* custom select arrow */
+  .select-wrap { position: relative; }
+  .select-wrap::after {
+    content: '';
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 0; height: 0;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 5px solid var(--muted);
+    pointer-events: none;
+  }
+
+  select option { background: #1E1E1E; }
+
+  /* ── Urgency radio pills ── */
+  .urgency-group {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .urgency-option { position: relative; }
+  .urgency-option input { position: absolute; opacity: 0; width: 0; height: 0; }
+
+  .urgency-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 14px 10px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    transition: all 0.2s;
+    background: var(--bg3);
+    text-align: center;
+  }
+
+  .urgency-label .icon { font-size: 18px; }
+
+  .urgency-option input:checked + .urgency-label {
+    color: var(--text);
+    border-color: var(--accent-color);
+    background: var(--accent-bg);
+    box-shadow: 0 0 0 1px var(--accent-color);
+  }
+
+  .urgency-option[data-level="low"] { --accent-color: #27ae60; --accent-bg: rgba(39,174,96,0.1); }
+  .urgency-option[data-level="medium"] { --accent-color: #f39c12; --accent-bg: rgba(243,156,18,0.1); }
+  .urgency-option[data-level="high"] { --accent-color: #e74c3c; --accent-bg: rgba(231,76,60,0.12); }
+
+  .urgency-label:hover { border-color: var(--border-hover); color: var(--text); }
+
+  /* ── Divider ── */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 28px 0;
+  }
+
+  /* ── Submit button ── */
+  .btn-submit {
+    width: 100%;
+    background: var(--red);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-family: var(--font-head);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 16px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-submit:hover:not(:disabled) { background: var(--red-dark); }
+  .btn-submit:active:not(:disabled) { transform: scale(0.985); }
+  .btn-submit:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: none;
+  }
+
+  .btn-submit.loading .spinner { display: block; }
+  .btn-submit.loading .btn-text { opacity: 0.7; }
+
+  /* ── Toast / Success ── */
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: #1A2E1A;
+    border: 1px solid #27ae60;
+    border-radius: 12px;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #a3e4a3;
+    z-index: 1000;
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  .error-toast {
+    background: #2E1A1A;
+    border-color: var(--red);
+    color: #f08080;
+  }
+
+  .toast-icon { font-size: 16px; }
+
+  /* ── Field error ── */
+  .field-error {
+    font-size: 12px;
+    color: #E07060;
+    display: none;
+  }
+  .field.has-error input,
+  .field.has-error select,
+  .field.has-error textarea {
+    border-color: rgba(192,57,43,0.6);
+  }
+  .field.has-error .field-error { display: block; }
+
+  /* ── Config notice ── */
+  .config-notice {
+    background: rgba(243,156,18,0.08);
+    border: 1px solid rgba(243,156,18,0.25);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 13px;
+    color: #d4a04a;
+    margin-bottom: 24px;
+    line-height: 1.6;
+    display: none;
+  }
+  .config-notice code {
+    background: rgba(243,156,18,0.15);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-family: monospace;
+    font-size: 12px;
+  }
+  .config-notice.visible { display: block; }
+
+  /* ── Footer stat strip ── */
+  .footer-strip {
+    display: flex;
+    gap: 32px;
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+
+  .stat { display: flex; flex-direction: column; gap: 2px; }
+  .stat-num {
+    font-family: var(--font-head);
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+
+  /* ── Animations ── */
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.7); }
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 560px) {
+    .card { padding: 24px 20px; }
+    .form-row { grid-template-columns: 1fr; }
+    .footer-strip { gap: 20px; flex-wrap: wrap; }
+    .header h1 { font-size: 1.9rem; }
+  }
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+
+<div class="wrapper">
+  <!-- Header -->
+  <header class="header">
+    <div class="header-badge">
+      <div class="pulse-dot"></div>
+      Relief Operations Active
+    </div>
+    <h1>Request<br><em>Disaster Relief</em></h1>
+    <p>Submit your request and our response teams will prioritize and coordinate resources to reach you as quickly as possible.</p>
+  </header>
+
+  <!-- Form Card -->
+  <div class="card">
+    <div id="configNotice" class="config-notice">
+      ⚠️ <strong>Firebase not configured.</strong> Add your Firebase project credentials in the <code>FIREBASE_CONFIG</code> section at the top of the script. Your request will still display, but won't be saved to Firestore.
+    </div>
+
+    <form id="reliefForm" novalidate>
+      <div class="form-row">
+        <div class="field" id="field-name">
+          <label>Full Name <span class="req">*</span></label>
+          <input type="text" name="name" placeholder="Your full name" autocomplete="name">
+          <span class="field-error">Please enter your name.</span>
+        </div>
+
+        <div class="field" id="field-location">
+          <label>Location <span class="req">*</span></label>
+          <input type="text" name="location" placeholder="City, district or coordinates" autocomplete="off">
+          <span class="field-error">Please enter your location.</span>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="field" id="field-disasterType">
+          <label>Disaster Type <span class="req">*</span></label>
+          <div class="select-wrap">
+            <select name="disasterType">
+              <option value="" disabled selected>Select type…</option>
+              <option value="flood">🌊 Flood</option>
+              <option value="earthquake">⚡ Earthquake</option>
+              <option value="cyclone">🌀 Cyclone</option>
+              <option value="other">⚠ Other</option>
+            </select>
+          </div>
+          <span class="field-error">Please select a disaster type.</span>
+        </div>
+
+        <div class="field" id="field-resourceNeeded">
+          <label>Resource Needed <span class="req">*</span></label>
+          <input type="text" name="resourceNeeded" placeholder="e.g. Food, water, medics…">
+          <span class="field-error">Please specify what you need.</span>
+        </div>
+      </div>
+
+      <div class="field" id="field-description">
+        <label>Additional Details</label>
+        <textarea name="description" placeholder="Number of people affected, access conditions, medical needs…"></textarea>
+      </div>
+
+      <hr class="divider">
+
+      <div class="field" id="field-urgency">
+        <label>Urgency Level <span class="req">*</span></label>
+        <div class="urgency-group">
+          <div class="urgency-option" data-level="low">
+            <input type="radio" name="urgency" id="urg-low" value="low">
+            <label class="urgency-label" for="urg-low">
+              <span class="icon">🟢</span>
+              Low
+            </label>
+          </div>
+          <div class="urgency-option" data-level="medium">
+            <input type="radio" name="urgency" id="urg-medium" value="medium">
+            <label class="urgency-label" for="urg-medium">
+              <span class="icon">🟡</span>
+              Medium
+            </label>
+          </div>
+          <div class="urgency-option" data-level="high">
+            <input type="radio" name="urgency" id="urg-high" value="high">
+            <label class="urgency-label" for="urg-high">
+              <span class="icon">🔴</span>
+              High
+            </label>
+          </div>
+        </div>
+        <span class="field-error">Please select urgency level.</span>
+      </div>
+
+      <hr class="divider">
+
+      <button type="submit" class="btn-submit" id="submitBtn">
+        <div class="spinner"></div>
+        <span class="btn-text">Submit Relief Request →</span>
+      </button>
+    </form>
+
+    <div class="footer-strip">
+      <div class="stat">
+        <span class="stat-num" id="reqCount">—</span>
+        <span class="stat-label">Requests today</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num" style="color: var(--red-light);" id="highCount">—</span>
+        <span class="stat-label">High urgency</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num" style="color: #27ae60;" id="resolvedCount">—</span>
+        <span class="stat-label">Resolved</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <span class="toast-icon">✓</span>
+  <span id="toastMsg">Request submitted successfully.</span>
+</div>
+
+<!-- Firebase SDK -->
+<script type="module">
+  // ════════════════════════════════════════
+  // 🔧 FIREBASE CONFIG — replace with yours
+  // ════════════════════════════════════════
+  const firebaseConfig = {
+  apiKey: "AIzaSyD0LIVPj_ORTNvJUtFa_VwdZ29AMGcJ5tk",
+  authDomain: "rescuesphere-1cfe8.firebaseapp.com",
+  projectId: "rescuesphere-1cfe8",
+  storageBucket: "rescuesphere-1cfe8.firebasestorage.app",
+  messagingSenderId: "942948353790",
+  appId: "1:942948353790:web:b26e66cb434e9dd539c7af",
+  measurementId: "G-DBK5W485PR"
+};
+  // ════════════════════════════════════════
+
+  const IS_CONFIGURED = true;
+
+  if (!IS_CONFIGURED) {
+    document.getElementById('configNotice').classList.add('visible');
+  }
+
+  let db = null;
+
+  if (IS_CONFIGURED) {
+    try {
+      const { initializeApp } = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js');
+      const { getFirestore, collection, addDoc, getDocs, query, where, Timestamp }
+        = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
+
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+
+      // ── Load today's stats ──
+      const todayStart = new Date();
+      todayStart.setHours(0, 0, 0, 0);
+
+      const q = query(
+        collection(db, 'requests'),
+        where('createdAt', '>=', Timestamp.fromDate(todayStart))
+      );
+
+      getDocs(q).then(snap => {
+        let high = 0, resolved = 0;
+        snap.forEach(d => {
+          if (d.data().urgency === 'high') high++;
+          if (d.data().status === 'resolved') resolved++;
+        });
+        document.getElementById('reqCount').textContent = snap.size;
+        document.getElementById('highCount').textContent = high;
+        document.getElementById('resolvedCount').textContent = resolved;
+      }).catch(() => {});
+
+      // ── Form submit ──
+      document.getElementById('reliefForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        if (!validate()) return;
+
+        const btn = document.getElementById('submitBtn');
+        btn.disabled = true;
+        btn.classList.add('loading');
+
+        const form = e.target;
+        const data = {
+          name:           form.name.value.trim(),
+          location:       form.location.value.trim(),
+          disasterType:   form.disasterType.value,
+          resourceNeeded: form.resourceNeeded.value.trim(),
+          description:    form.description.value.trim(),
+          urgency:        form.urgency.value,
+          status:         'pending',
+          createdAt:      Timestamp.now()
+        };
+
+        try {
+          await addDoc(collection(db, 'requests'), data);
+          showToast('✓ Request submitted. Help is on the way.', false);
+          form.reset();
+          // bump counter
+          const cur = parseInt(document.getElementById('reqCount').textContent) || 0;
+          document.getElementById('reqCount').textContent = cur + 1;
+          if (data.urgency === 'high') {
+            const h = parseInt(document.getElementById('highCount').textContent) || 0;
+            document.getElementById('highCount').textContent = h + 1;
+          }
+        } catch (err) {
+          console.error(err);
+          showToast('Error saving request. Check console.', true);
+        } finally {
+          btn.disabled = false;
+          btn.classList.remove('loading');
+        }
+      });
+
+    } catch (err) {
+      console.error('Firebase init error:', err);
+      showToast('Firebase failed to initialize. Check config.', true);
+      attachLocalSubmit();
+    }
+  } else {
+    attachLocalSubmit();
+  }
+
+  // ── Local (no-Firebase) submit for demo ──
+  function attachLocalSubmit() {
+    document.getElementById('reliefForm').addEventListener('submit', e => {
+      e.preventDefault();
+      if (!validate()) return;
+      const form = e.target;
+      console.table({
+        name:           form.name.value.trim(),
+        location:       form.location.value.trim(),
+        disasterType:   form.disasterType.value,
+        resourceNeeded: form.resourceNeeded.value.trim(),
+        description:    form.description.value.trim(),
+        urgency:        form.urgency.value,
+        createdAt:      new Date().toISOString()
+      });
+      showToast('✓ Request captured (demo mode — not saved to Firestore).', false);
+      form.reset();
+    });
+    document.getElementById('reqCount').textContent = '—';
+    document.getElementById('highCount').textContent = '—';
+    document.getElementById('resolvedCount').textContent = '—';
+  }
+
+  // ── Validation ──
+  function validate() {
+    const form = document.getElementById('reliefForm');
+    let ok = true;
+
+    const required = [
+      { id: 'field-name',         val: () => form.name.value.trim() },
+      { id: 'field-location',     val: () => form.location.value.trim() },
+      { id: 'field-disasterType', val: () => form.disasterType.value },
+      { id: 'field-resourceNeeded', val: () => form.resourceNeeded.value.trim() },
+    ];
+
+    required.forEach(({ id, val }) => {
+      const el = document.getElementById(id);
+      if (!val()) { el.classList.add('has-error'); ok = false; }
+      else el.classList.remove('has-error');
+    });
+
+    const urgencyField = document.getElementById('field-urgency');
+    if (!form.urgency.value) {
+      urgencyField.classList.add('has-error'); ok = false;
+    } else {
+      urgencyField.classList.remove('has-error');
+    }
+
+    return ok;
+  }
+
+  // Live remove errors on input
+  document.getElementById('reliefForm').querySelectorAll('input,select,textarea').forEach(el => {
+    el.addEventListener('input', () => {
+      const field = el.closest('.field');
+      if (field) field.classList.remove('has-error');
+    });
+  });
+
+  // ── Toast helper ──
+  function showToast(msg, isError) {
+    const toast = document.getElementById('toast');
+    const toastMsg = document.getElementById('toastMsg');
+    toast.classList.remove('show', 'error-toast');
+    toastMsg.textContent = msg;
+    if (isError) toast.classList.add('error-toast');
+    requestAnimationFrame(() => {
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 4000);
+    });
+  }
+</script>
+</body>
+</html>
